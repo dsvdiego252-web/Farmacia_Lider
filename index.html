@@ -2017,13 +2017,18 @@ function fProds(tab){
       nr2.aliq=base>0?parseFloat((icms/base*100).toFixed(2)):pr.aliq;
       nr2.daily=DATES.map(function(d,i){return ix.includes(i)?(pr.daily[i]||0):0;});
       nr2.dailyq=DATES.map(function(d,i){return ix.includes(i)?(pr.dailyq[i]||0):0;});
+      // Observação: nr2.cfop NÃO é reatribuído a partir de metaByCode aqui.
+      // PRODS já agrupa por (produto,cfop), então pr.cfop é a chave correta da
+      // linha; sobrescrever com o "CFOP dominante do produto no período"
+      // corrompia linhas de produtos com movimento em mais de um CFOP no
+      // mesmo período (ex: uma venda CFOP 5102 ficava marcada como 6949
+      // sempre que uma devolução 6949 do mesmo produto fosse maior naquele
+      // mês), fazendo a aba Comercial > Vendas (que filtra por CFOPS_VENDAS)
+      // perder valor que aparecia certo na aba Fiscal > ICMS-Saídas.
       const meta=metaByCode[String(pr.cod)];
-      if(meta){
-        nr2.cfop=meta.cfop;
-        if(tab==='i'){
-          nr2.cst=meta.cst;
-          nr2.ncm=meta.ncm;
-        }
+      if(meta && tab==='i'){
+        nr2.cst=meta.cst;
+        nr2.ncm=meta.ncm;
       }
       return nr2;
     }).filter(Boolean);
@@ -2416,13 +2421,18 @@ function fProds(tab){
       nr2.aliq=base>0?parseFloat((icms/base*100).toFixed(2)):pr.aliq;
       nr2.daily=DATES.map(function(d,i){return ix.includes(i)?(pr.daily[i]||0):0;});
       nr2.dailyq=DATES.map(function(d,i){return ix.includes(i)?(pr.dailyq[i]||0):0;});
+      // Observação: nr2.cfop NÃO é reatribuído a partir de metaByCode aqui.
+      // PRODS já agrupa por (produto,cfop), então pr.cfop é a chave correta da
+      // linha; sobrescrever com o "CFOP dominante do produto no período"
+      // corrompia linhas de produtos com movimento em mais de um CFOP no
+      // mesmo período (ex: uma venda CFOP 5102 ficava marcada como 6949
+      // sempre que uma devolução 6949 do mesmo produto fosse maior naquele
+      // mês), fazendo a aba Comercial > Vendas (que filtra por CFOPS_VENDAS)
+      // perder valor que aparecia certo na aba Fiscal > ICMS-Saídas.
       const meta=metaByCode[String(pr.cod)];
-      if(meta){
-        nr2.cfop=meta.cfop;
-        if(tab==='i'){
-          nr2.cst=meta.cst;
-          nr2.ncm=meta.ncm;
-        }
+      if(meta && tab==='i'){
+        nr2.cst=meta.cst;
+        nr2.ncm=meta.ncm;
       }
       return nr2;
     }).filter(Boolean);
